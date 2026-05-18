@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include <Camera/CameraComponent.h>
+#include "Resources_M.h"
+#include <Kismet/GameplayStatics.h>
 #include "PlayerChar.generated.h"
 
 UCLASS()
@@ -46,25 +48,48 @@ public:
 	UPROPERTY(VisibleAnywhere)
 		UCameraComponent* PlayerCamComp;
 
+	//Adds the Health variable, initializes it to 100, and adds the variable to the Player Stats category
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Player Stats")
 		float Health = 100.0f;
-
+	//Adds the Hunger variable, initializes it to 100, and adds the variable to the Player Stats category
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Player Stats")
 		float Hunger = 100.0f;
-
+	//Creates the Stamina variable, initializes it to 100, and adds the variable to the Player Stats category
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Player Stats")
 		float Stamina = 100.0f;
-
+	//Creates the int variable to track how much wood the player has
+	UPROPERTY(EditAnywhere, Category = "Resources")
+		int Wood;
+	//Creates the stone variable to track how much stone the player has
+	UPROPERTY(EditAnywhere, Category = "Resources")
+		int Stone;
+	//Creates the berry variable to track how many berries the player has
+	UPROPERTY(EditAnywhere, Category = "Resources")
+		int Berry;
+	//Creates the int array to hold the number of each resource that the player has
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Resources")
+		TArray<int> ResourcesArray;
+	//Creates the string array to organize the different resource types.
+	UPROPERTY(EditAnywhere, Category = "Resources")
+		TArray<FString> ResourcesNameArray;
+	//Creates the hit decal to show what the player is interacting with
+	UPROPERTY (EditAnywhere, Category = "HitMarker")
+		UMaterialInterface* hitDecal;
+	//Declares the SetHealth function
 	UFUNCTION(BlueprintCallable)
 		void SetHealth(float amount);
-
+	//Declares the SetHunger function
 	UFUNCTION(BlueprintCallable)
 		void SetHunger(float amount);
-
+	//Declares the SetStamina function
 	UFUNCTION(BlueprintCallable)
 		void SetStamina(float amount);
+	//Declares the DecreaseStats function
 	UFUNCTION()
 		void DecreaseStats();
+	//Declares the GiveResource function
+	UFUNCTION()
+		void GiveResource(float amount, FString resourceType);
 
 
 };
