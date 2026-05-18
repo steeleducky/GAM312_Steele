@@ -15,6 +15,14 @@ APlayerChar::APlayerChar()
 	//Allows the camera to turn.
 	PlayerCamComp->bUsePawnControlRotation = true;
 
+	//Sets the ResourcesArray as having a size of 3 elements
+	ResourcesArray.SetNum(3);
+	//Sets the 0 index of ResourcesNameArray to Wood
+	ResourcesNameArray.Add(TEXT("Wood"));
+	//Sets the 1 index of ResourcesNameArray to Stone
+	ResourcesNameArray.Add(TEXT("Stone"));
+	//Set the 2 index of ResourcesNameArray to Berry
+	ResourcesNameArray.Add(TEXT("Berry"));
 
 
 }
@@ -24,8 +32,9 @@ void APlayerChar::BeginPlay()
 {
 	Super::BeginPlay();
 
+	//Creates the timer handle and names it StatsTimerHandle
 	FTimerHandle StatsTimerHandle;
-
+	//Sets the timer to call DecreaseStats every 2 seconds
 	GetWorld()->GetTimerManager().SetTimer(StatsTimerHandle, this, &APlayerChar::DecreaseStats, 2.0f, true);
 
 	
@@ -54,6 +63,8 @@ void APlayerChar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 	PlayerInputComponent->BindAction("JumpEvent", IE_Pressed, this, &APlayerChar::StartJump);
 	//Sets up the other half of the JumpEvent and creates the call to the StopJump function
 	PlayerInputComponent->BindAction("JumpEvent", IE_Released, this, &APlayerChar::StopJump);
+	//Sets up the interact functionality and creates the call to the FindObject function
+	PlayerInputComponent->BindAction("Interact", IE_Pressed, this, &APlayerChar::FindObject);
 
 
 
@@ -89,13 +100,73 @@ void APlayerChar::StopJump()
 
 void APlayerChar::FindObject()
 {
-	/*Unused function in the current state of the game.
-	* TODO: will need to add function definition for the second stepping stone.
-	*/
+	//Sets up the local variables needed to cast the line trace
+	FHitResult HitResult;
+	//StartLocation is simply the current location of the camera component
+	FVector StartLocation = PlayerCamComp->GetComponentLocation();
+	//Direction is 800 units from the camera component in the direction that the camera is facing.
+	FVector Direction = PlayerCamComp->GetForwardVector() * 800.0f;
+	//EndLocation is simply the starting location + the direction 
+	FVector EndLocation = StartLocation + Direction;
+
+	//Creates the collision queries to allow for collision detection of the line trace
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(this);
+	QueryParams.bTraceComplex = true;
+	QueryParams.bReturnFaceIndex = true;
+
+	//Line trace if statement that takes in all of our local variables and sets the collision channel
+	if (GetWorld()->LineTraceSingleByChannel(HitResult, StartLocation, EndLocation, ECC_Visibility, QueryParams))
+	{
+		//Checks to see that the HitResult is a valid AResource_M object
+		AResources_M* HitResource = Cast<AResources_M>(HitResult.GetActor());
+		//If statement that creates the need for stamina conservation
+		if (Stamina > 5.0f)
+		{
+
+			//Checks to ensure that the HitResult is indeed a valid HitResource
+			if (HitResource)
+			{
+				//assigns a local variable, hitName, with the name of the HitResource
+				FString hitName = HitResource->resourceName;
+				//assigns a local variable resourceValue with the amount of the HitResource
+				int resourceValue = HitResource->resourceAmount;
+
+				//subtracts the resourceAmount from the totalResource of the HitResource
+				HitResource->totalResource = HitResource->totalResource - resourceValue;
+				//Checks to ensure there are still available resources within the actor.
+				if (HitResource->totalResource > resourceValue)
+				{
+					//Calls the GiveResource function, passing in the values for resourcesValue and hitName
+					GiveResource(resourceValue, hitName);
+
+					//Prints a debug message on the screen
+					check(GEngine != nullptr);
+					GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Resource Collected"));
+
+					//Spawns the hitDecal in the world
+					UGameplayStatics::SpawnDecalAtLocation(GetWorld(), hitDecal, FVector(10.0f, 10.0f, 10.0f), HitResult.Location, FRotator(-90, 0, 0), 2.0f);
+
+					//Decreases stamina by 5 for each successful hit on a resource
+					SetStamina(-5.0f);
+				}
+				else
+				{
+					//Destroys the resource actor when all available resources have been extracted
+					HitResource->Destroy();
+					//Prints another debug message to tell the player that the resource has been depleted
+					check(GEngine != nullptr);
+					GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Resource Depleted"));
+				}
+			}
+		}
+	}
+
 }
 
 void APlayerChar::SetHealth(float amount)
 {
+	//Can add or subtract from health.
 	if (Health + amount < 100)
 	{
 		Health = Health + amount;
@@ -104,6 +175,7 @@ void APlayerChar::SetHealth(float amount)
 
 void APlayerChar::SetHunger(float amount)
 {
+	//Can add or subtract from hunger
 	if (Hunger + amount < 100)
 	{
 		Hunger = Hunger + amount;
@@ -112,6 +184,7 @@ void APlayerChar::SetHunger(float amount)
 
 void APlayerChar::SetStamina(float amount)
 {
+	//Can add or subtract from Stamina
 	if (Stamina + amount < 100)
 	{
 		Stamina = Stamina + amount;
@@ -130,6 +203,25 @@ void APlayerChar::DecreaseStats()
 	if (Hunger <= 0)
 	{
 		SetHealth(-3.0f);
+	}
+}
+
+void APlayerChar::GiveResource(float amount, FString resourceType)
+{
+	//Adds to the 0 index if the resourceType is wood
+	if (resourceType == "Wood")
+	{
+		ResourcesArray[0] = ResourcesArray[0] + amount;
+	}
+	//Adds to the 1 index if the resourceType is stone
+	if (resourceType == "Stone")
+	{
+		ResourcesArray[1] = ResourcesArray[1] + amount;
+	}
+	//Adds to the 2 index if the resourceType is berry
+	if (resourceType == "Berry")
+	{
+		ResourcesArray[2] = ResourcesArray[2] + amount;
 	}
 }
 
