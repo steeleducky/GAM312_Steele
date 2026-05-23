@@ -195,7 +195,7 @@ void APlayerChar::DecreaseStats()
 {
 	if (Hunger > 0)
 	{
-		SetHunger(-1.0f);
+		SetHunger(-25.0f);
 	}
 
 	SetStamina(10.0f);
