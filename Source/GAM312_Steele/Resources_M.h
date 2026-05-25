@@ -4,8 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include <Components/TextRenderComponent.h>
-#include <Components/StaticMeshComponent.h>
+#include "Components/TextRenderComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Resources_M.generated.h"
 
 UCLASS()
@@ -27,13 +27,13 @@ public:
 
 	//Creates the variable resourceName and initializes it to wood
 	UPROPERTY(EditAnywhere)
-		FString resourceName = "Wood";
+		FString resourceName = TEXT("Wood");
 	//Creates the variable resourceAmount and initializes it to 5
 	UPROPERTY(EditAnywhere)
-		int resourceAmount = 5;
+		int32 resourceAmount = 5;
 	//Creates the variable totalResource and initializes it to 100
 	UPROPERTY(EditAnywhere)
-		int totalResource = 100;
+		int32 totalResource = 100;
 	//Creates the text variable tempText
 	UPROPERTY()
 		FText tempText;
