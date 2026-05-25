@@ -4,9 +4,11 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
-#include <Camera/CameraComponent.h>
+#include "Camera/CameraComponent.h"
 #include "Resources_M.h"
-#include <Kismet/GameplayStatics.h>
+#include "Kismet/GameplayStatics.h"
+#include "Containers/Array.h"
+#include "BuildingPart.h"
 #include "PlayerChar.generated.h"
 
 UCLASS()
@@ -43,7 +45,7 @@ public:
 		void StopJump();
 
 	UFUNCTION()
-		void FindObject();
+		void FindResource();
 //Declaration for the camera component that will be attached to the player
 	UPROPERTY(VisibleAnywhere)
 		UCameraComponent* PlayerCamComp;
@@ -59,22 +61,34 @@ public:
 		float Stamina = 100.0f;
 	//Creates the int variable to track how much wood the player has
 	UPROPERTY(EditAnywhere, Category = "Resources")
-		int Wood;
+		int32 Wood;
 	//Creates the stone variable to track how much stone the player has
 	UPROPERTY(EditAnywhere, Category = "Resources")
-		int Stone;
+		int32 Stone;
 	//Creates the berry variable to track how many berries the player has
 	UPROPERTY(EditAnywhere, Category = "Resources")
-		int Berry;
+		int32 Berry;
 	//Creates the int array to hold the number of each resource that the player has
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Resources")
-		TArray<int> ResourcesArray;
+		TArray<int32> ResourcesArray;
 	//Creates the string array to organize the different resource types.
 	UPROPERTY(EditAnywhere, Category = "Resources")
 		TArray<FString> ResourcesNameArray;
 	//Creates the hit decal to show what the player is interacting with
-	UPROPERTY (EditAnywhere, Category = "HitMarker")
+	UPROPERTY(EditAnywhere, Category = "HitMarker")
 		UMaterialInterface* hitDecal;
+	//Creates the array to store the number of each building part the player has
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Building Supplies")
+		TArray<int32> BuildingArray;
+	//sets to true if the player is building
+	UPROPERTY()
+		bool isBuilding;
+	//Creates a subclass of building part
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+		TSubclassOf<ABuildingPart> BuildPartClass;
+	//Spawns the part into the world
+	UPROPERTY()
+		ABuildingPart* spawnedPart;
 	//Declares the SetHealth function
 	UFUNCTION(BlueprintCallable)
 		void SetHealth(float amount);
@@ -91,5 +105,13 @@ public:
 	UFUNCTION()
 		void GiveResource(float amount, FString resourceType);
 
+	UFUNCTION(BlueprintCallable)
+		void UpdateResources(float woodAmount, float stoneAmount, FString buildingObject);
+
+	UFUNCTION(BlueprintCallable)
+		void SpawnBuilding(int buildingID, bool& isSuccess);
+
+	UFUNCTION()
+		void RotateBuilding();
 
 };

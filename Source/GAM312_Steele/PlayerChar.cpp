@@ -15,6 +15,16 @@ APlayerChar::APlayerChar()
 	//Allows the camera to turn.
 	PlayerCamComp->bUsePawnControlRotation = true;
 
+
+
+}
+
+// Called when the game starts or when spawned
+void APlayerChar::BeginPlay()
+{
+	Super::BeginPlay();
+	//Sets the BuildingArray to 3 elements
+	BuildingArray.SetNum(3);
 	//Sets the ResourcesArray as having a size of 3 elements
 	ResourcesArray.SetNum(3);
 	//Sets the 0 index of ResourcesNameArray to Wood
@@ -24,13 +34,6 @@ APlayerChar::APlayerChar()
 	//Set the 2 index of ResourcesNameArray to Berry
 	ResourcesNameArray.Add(TEXT("Berry"));
 
-
-}
-
-// Called when the game starts or when spawned
-void APlayerChar::BeginPlay()
-{
-	Super::BeginPlay();
 
 	//Creates the timer handle and names it StatsTimerHandle
 	FTimerHandle StatsTimerHandle;
@@ -44,6 +47,18 @@ void APlayerChar::BeginPlay()
 void APlayerChar::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (isBuilding)
+	{
+		if (spawnedPart)
+		{
+			FVector StartLocation = PlayerCamComp->GetComponentLocation();
+			FVector Direction = PlayerCamComp->GetForwardVector() * 400.0f;
+			FVector EndLocation = StartLocation + Direction;
+			spawnedPart->SetActorLocation(EndLocation);
+
+		}
+	}
 
 }
 
@@ -64,7 +79,9 @@ void APlayerChar::SetupPlayerInputComponent(UInputComponent* PlayerInputComponen
 	//Sets up the other half of the JumpEvent and creates the call to the StopJump function
 	PlayerInputComponent->BindAction("JumpEvent", IE_Released, this, &APlayerChar::StopJump);
 	//Sets up the interact functionality and creates the call to the FindObject function
-	PlayerInputComponent->BindAction("Interact", IE_Pressed, this, &APlayerChar::FindObject);
+	PlayerInputComponent->BindAction("Interact", IE_Pressed, this, &APlayerChar::FindResource);
+	//Sets up the rotation functionality for building
+	PlayerInputComponent->BindAction("RotPart", IE_Pressed, this, &APlayerChar::RotateBuilding);
 
 
 
@@ -98,7 +115,7 @@ void APlayerChar::StopJump()
 	bPressedJump = false;
 }
 
-void APlayerChar::FindObject()
+void APlayerChar::FindResource()
 {
 	//Sets up the local variables needed to cast the line trace
 	FHitResult HitResult;
@@ -115,51 +132,62 @@ void APlayerChar::FindObject()
 	QueryParams.bTraceComplex = true;
 	QueryParams.bReturnFaceIndex = true;
 
-	//Line trace if statement that takes in all of our local variables and sets the collision channel
-	if (GetWorld()->LineTraceSingleByChannel(HitResult, StartLocation, EndLocation, ECC_Visibility, QueryParams))
+
+	if (!isBuilding)
 	{
-		//Checks to see that the HitResult is a valid AResource_M object
-		AResources_M* HitResource = Cast<AResources_M>(HitResult.GetActor());
-		//If statement that creates the need for stamina conservation
-		if (Stamina > 5.0f)
+		//Line trace if statement that takes in all of our local variables and sets the collision channel
+		if (GetWorld()->LineTraceSingleByChannel(HitResult, StartLocation, EndLocation, ECC_Visibility, QueryParams))
 		{
-
-			//Checks to ensure that the HitResult is indeed a valid HitResource
-			if (HitResource)
+			//Checks to see that the HitResult is a valid AResource_M object
+			AResources_M* HitResource = Cast<AResources_M>(HitResult.GetActor());
+			//If statement that creates the need for stamina conservation
+			if (Stamina > 5.0f)
 			{
-				//assigns a local variable, hitName, with the name of the HitResource
-				FString hitName = HitResource->resourceName;
-				//assigns a local variable resourceValue with the amount of the HitResource
-				int resourceValue = HitResource->resourceAmount;
 
-				//subtracts the resourceAmount from the totalResource of the HitResource
-				HitResource->totalResource = HitResource->totalResource - resourceValue;
-				//Checks to ensure there are still available resources within the actor.
-				if (HitResource->totalResource > resourceValue)
+				//Checks to ensure that the HitResult is indeed a valid HitResource
+				if (HitResource)
 				{
-					//Calls the GiveResource function, passing in the values for resourcesValue and hitName
-					GiveResource(resourceValue, hitName);
+					//assigns a local variable, hitName, with the name of the HitResource
+					FString hitName = HitResource->resourceName;
+					//assigns a local variable resourceValue with the amount of the HitResource
+					int resourceValue = HitResource->resourceAmount;
 
-					//Prints a debug message on the screen
-					check(GEngine != nullptr);
-					GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Resource Collected"));
+					//subtracts the resourceAmount from the totalResource of the HitResource
+					HitResource->totalResource = HitResource->totalResource - resourceValue;
+					//Checks to ensure there are still available resources within the actor.
+					if (HitResource->totalResource > resourceValue)
+					{
+						//Calls the GiveResource function, passing in the values for resourcesValue and hitName
+						GiveResource(resourceValue, hitName);
 
-					//Spawns the hitDecal in the world
-					UGameplayStatics::SpawnDecalAtLocation(GetWorld(), hitDecal, FVector(10.0f, 10.0f, 10.0f), HitResult.Location, FRotator(-90, 0, 0), 2.0f);
+						//Prints a debug message on the screen
+						check(GEngine != nullptr);
+						GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Resource Collected"));
 
-					//Decreases stamina by 5 for each successful hit on a resource
-					SetStamina(-5.0f);
+						//Spawns the hitDecal in the world
+						UGameplayStatics::SpawnDecalAtLocation(GetWorld(), hitDecal, FVector(10.0f, 10.0f, 10.0f), HitResult.Location, FRotator(-90, 0, 0), 2.0f);
+
+						//Decreases stamina by 5 for each successful hit on a resource
+						SetStamina(-5.0f);
+					}
+					else
+					{
+						//Destroys the resource actor when all available resources have been extracted
+						HitResource->Destroy();
+						//Prints another debug message to tell the player that the resource has been depleted
+						check(GEngine != nullptr);
+						GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Resource Depleted"));
+					}
 				}
-				else
-				{
-					//Destroys the resource actor when all available resources have been extracted
-					HitResource->Destroy();
-					//Prints another debug message to tell the player that the resource has been depleted
-					check(GEngine != nullptr);
-					GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Red, TEXT("Resource Depleted"));
-				}
+	
+	
 			}
 		}
+	}
+
+	else
+	{
+		isBuilding = false;
 	}
 
 }
@@ -222,6 +250,68 @@ void APlayerChar::GiveResource(float amount, FString resourceType)
 	if (resourceType == "Berry")
 	{
 		ResourcesArray[2] = ResourcesArray[2] + amount;
+	}
+}
+
+void APlayerChar::UpdateResources(float woodAmount, float stoneAmount, FString buildingObject)
+{
+	if (woodAmount <= ResourcesArray[0])
+	{
+		if (stoneAmount <= ResourcesArray[1])
+		{
+			ResourcesArray[0] = ResourcesArray[0] - woodAmount;
+			ResourcesArray[1] = ResourcesArray[1] - stoneAmount;
+
+			if (buildingObject == "Wall")
+			{
+				BuildingArray[0] = BuildingArray[0] + 1;
+			}
+
+			if (buildingObject == "Floor")
+			{
+				BuildingArray[1] = BuildingArray[1] + 1;
+			}
+
+			if (buildingObject == "Ceiling")
+			{
+				BuildingArray[2] = BuildingArray[2] + 1;
+			}
+		}
+	}
+}
+
+void APlayerChar::SpawnBuilding(int32 buildingID, bool& isSuccess)
+{
+	if (!isBuilding)
+	{
+		if (BuildingArray[buildingID] >= 1)
+		{
+			isBuilding = true;
+			FActorSpawnParameters SpawnParams;
+			FVector StartLocation = PlayerCamComp->GetComponentLocation();
+			FVector Direction = PlayerCamComp->GetForwardVector() * 400.0f;
+			FVector EndLocation = StartLocation + Direction;
+			FRotator myRot(0, 0, 0);
+
+			BuildingArray[buildingID] = BuildingArray[buildingID] - 1;
+
+			spawnedPart = GetWorld()->SpawnActor<ABuildingPart>(BuildPartClass, EndLocation, myRot, SpawnParams);
+
+			isSuccess = true;
+		}
+		else
+		{
+			isSuccess = false;
+		}
+		
+	}
+}
+
+void APlayerChar::RotateBuilding()
+{
+	if (isBuilding)
+	{
+		spawnedPart->AddActorWorldRotation(FRotator(0, 90, 0));
 	}
 }
 
