@@ -23,10 +23,10 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-
+	//Creates the Mesh UProperty
 	UPROPERTY(EditAnywhere)
 		UStaticMeshComponent* Mesh;
-
+	//Creates the PivotArrow UProperty
 	UPROPERTY(EditAnywhere)
 		UArrowComponent* PivotArrow;
 };

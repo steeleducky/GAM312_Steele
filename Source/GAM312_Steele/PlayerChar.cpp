@@ -223,7 +223,7 @@ void APlayerChar::DecreaseStats()
 {
 	if (Hunger > 0)
 	{
-		SetHunger(-25.0f);
+		SetHunger(-2.0f);
 	}
 
 	SetStamina(10.0f);
@@ -255,25 +255,31 @@ void APlayerChar::GiveResource(float amount, FString resourceType)
 
 void APlayerChar::UpdateResources(float woodAmount, float stoneAmount, FString buildingObject)
 {
+	//Check to make sure that the player has enough wood to build the part
 	if (woodAmount <= ResourcesArray[0])
 	{
+		//Check to make sure the player has enough stone to build the part
 		if (stoneAmount <= ResourcesArray[1])
 		{
+			//Subtracts both woodAmount and stoneAmount from the respective indexes in ResourcesArray
 			ResourcesArray[0] = ResourcesArray[0] - woodAmount;
 			ResourcesArray[1] = ResourcesArray[1] - stoneAmount;
-
+			//Check to see if the buildingObject is a wall
 			if (buildingObject == "Wall")
 			{
+				//Adds 1 wall to the BuildingArray
 				BuildingArray[0] = BuildingArray[0] + 1;
 			}
-
+			//Check to see if the buildingObject is a floor
 			if (buildingObject == "Floor")
 			{
+				//Adds 1 floor to the BuildingArray
 				BuildingArray[1] = BuildingArray[1] + 1;
 			}
-
+			//Check to see if the buildingObject is a ceiling
 			if (buildingObject == "Ceiling")
 			{
+				//Adds 1 ceiling to the BuildingArray
 				BuildingArray[2] = BuildingArray[2] + 1;
 			}
 		}
@@ -282,10 +288,13 @@ void APlayerChar::UpdateResources(float woodAmount, float stoneAmount, FString b
 
 void APlayerChar::SpawnBuilding(int32 buildingID, bool& isSuccess)
 {
+	//Check to see if the player is already building
 	if (!isBuilding)
 	{
+		//Check to make sure the player has at least 1 of the requested building parts
 		if (BuildingArray[buildingID] >= 1)
 		{
+			//Sets isBuilding to true, begins a trace, and spawns the requested part
 			isBuilding = true;
 			FActorSpawnParameters SpawnParams;
 			FVector StartLocation = PlayerCamComp->GetComponentLocation();
@@ -311,6 +320,7 @@ void APlayerChar::RotateBuilding()
 {
 	if (isBuilding)
 	{
+		//Rotates the part 90 degrees
 		spawnedPart->AddActorWorldRotation(FRotator(0, 90, 0));
 	}
 }

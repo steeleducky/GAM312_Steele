@@ -104,13 +104,13 @@ public:
 	//Declares the GiveResource function
 	UFUNCTION()
 		void GiveResource(float amount, FString resourceType);
-
+	//Callable function that updates the player's resources
 	UFUNCTION(BlueprintCallable)
 		void UpdateResources(float woodAmount, float stoneAmount, FString buildingObject);
-
+	//Callable function that spawns a building part into the world
 	UFUNCTION(BlueprintCallable)
 		void SpawnBuilding(int buildingID, bool& isSuccess);
-
+	//Function that rotates the spawned part prior to placement
 	UFUNCTION()
 		void RotateBuilding();
 

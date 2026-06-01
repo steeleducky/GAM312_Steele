@@ -11,7 +11,7 @@ ABuildingPart::ABuildingPart()
 
 	Mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	PivotArrow = CreateDefaultSubobject<UArrowComponent>(TEXT("Pivot Arrow"));
-
+	//Makes the PivotArrow the root component and attaches the mesh to it.
 	RootComponent = PivotArrow;
 	Mesh->SetupAttachment(PivotArrow);
 
