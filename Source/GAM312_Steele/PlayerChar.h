@@ -90,7 +90,7 @@ public:
 	//Spawns the part into the world
 	UPROPERTY()
 		ABuildingPart* spawnedPart;
-
+	//Creates the playerUI variable
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 		UPlayerHud* playerUI;
 	//Declares the SetHealth function
