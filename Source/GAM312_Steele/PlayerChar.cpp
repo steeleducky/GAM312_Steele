@@ -48,6 +48,8 @@ void APlayerChar::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	playerUI->UpdateBars(Health, Hunger, Stamina);
+
 	if (isBuilding)
 	{
 		if (spawnedPart)
@@ -223,7 +225,7 @@ void APlayerChar::DecreaseStats()
 {
 	if (Hunger > 0)
 	{
-		SetHunger(-25.0f);
+		SetHunger(-2.0f);
 	}
 
 	SetStamina(10.0f);

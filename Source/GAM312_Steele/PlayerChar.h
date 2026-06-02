@@ -9,6 +9,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Containers/Array.h"
 #include "BuildingPart.h"
+#include "PlayerHud.h"
 #include "PlayerChar.generated.h"
 
 UCLASS()
@@ -89,6 +90,9 @@ public:
 	//Spawns the part into the world
 	UPROPERTY()
 		ABuildingPart* spawnedPart;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+		UPlayerHud* playerUI;
 	//Declares the SetHealth function
 	UFUNCTION(BlueprintCallable)
 		void SetHealth(float amount);
