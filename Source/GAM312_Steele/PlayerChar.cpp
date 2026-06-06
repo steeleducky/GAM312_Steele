@@ -15,14 +15,6 @@ APlayerChar::APlayerChar()
 	//Allows the camera to turn.
 	PlayerCamComp->bUsePawnControlRotation = true;
 
-
-
-}
-
-// Called when the game starts or when spawned
-void APlayerChar::BeginPlay()
-{
-	Super::BeginPlay();
 	//Sets the BuildingArray to 3 elements
 	BuildingArray.SetNum(3);
 	//Sets the ResourcesArray as having a size of 3 elements
@@ -34,13 +26,24 @@ void APlayerChar::BeginPlay()
 	//Set the 2 index of ResourcesNameArray to Berry
 	ResourcesNameArray.Add(TEXT("Berry"));
 
+}
+
+// Called when the game starts or when spawned
+void APlayerChar::BeginPlay()
+{
+	Super::BeginPlay();
 
 	//Creates the timer handle and names it StatsTimerHandle
 	FTimerHandle StatsTimerHandle;
 	//Sets the timer to call DecreaseStats every 2 seconds
 	GetWorld()->GetTimerManager().SetTimer(StatsTimerHandle, this, &APlayerChar::DecreaseStats, 2.0f, true);
 
-	
+	if (objWidget)
+	{
+		//Initiallizes both values within the widget to 0 for the start of the game.
+		objWidget->UpdatebuildObj(0.0f);
+		objWidget->UpdatematObj(0.0f);
+	}
 }
 
 // Called every frame
@@ -161,6 +164,10 @@ void APlayerChar::FindResource()
 					{
 						//Calls the GiveResource function, passing in the values for resourcesValue and hitName
 						GiveResource(resourceValue, hitName);
+						//Adds the resourceValue to matsCollected
+						matsCollected = matsCollected + resourceValue;
+						//Updates the widget with the new value for matsCollected through the use of the UpdatematObj function
+						objWidget->UpdatematObj(matsCollected);
 
 						//Prints a debug message on the screen
 						check(GEngine != nullptr);
@@ -190,6 +197,10 @@ void APlayerChar::FindResource()
 	else
 	{
 		isBuilding = false;
+		//Adds 1 to the objectBuilt variable if an object is built
+		objectsBuilt = objectsBuilt + 1.0f;
+		//Updates the objWidget through the UpdatebuildObj function with the new value for objectsBuilt
+		objWidget->UpdatebuildObj(objectsBuilt);
 	}
 
 }

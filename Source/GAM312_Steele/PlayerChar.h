@@ -10,6 +10,7 @@
 #include "Containers/Array.h"
 #include "BuildingPart.h"
 #include "PlayerHud.h"
+#include "ObjectiveWidget.h"
 #include "PlayerChar.generated.h"
 
 UCLASS()
@@ -93,6 +94,15 @@ public:
 	//Creates the playerUI variable
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 		UPlayerHud* playerUI;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+		UObjectiveWidget* objWidget;
+	
+	UPROPERTY()
+		float objectsBuilt;
+	
+	UPROPERTY()
+		float matsCollected;
 	//Declares the SetHealth function
 	UFUNCTION(BlueprintCallable)
 		void SetHealth(float amount);
