@@ -94,13 +94,13 @@ public:
 	//Creates the playerUI variable
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 		UPlayerHud* playerUI;
-
+	//Creates the objWidget variable
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 		UObjectiveWidget* objWidget;
-	
+	// creates the objectsBuilt variable
 	UPROPERTY()
 		float objectsBuilt;
-	
+	//Creates the matsCollected variable
 	UPROPERTY()
 		float matsCollected;
 	//Declares the SetHealth function
