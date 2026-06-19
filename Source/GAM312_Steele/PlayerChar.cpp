@@ -212,6 +212,10 @@ void APlayerChar::SetHealth(float amount)
 	{
 		Health = Health + amount;
 	}
+	else
+	{
+		Health = 100;
+	}
 }
 
 void APlayerChar::SetHunger(float amount)
@@ -221,6 +225,10 @@ void APlayerChar::SetHunger(float amount)
 	{
 		Hunger = Hunger + amount;
 	}
+	else
+	{
+		Hunger = 100;
+	}
 }
 
 void APlayerChar::SetStamina(float amount)
@@ -229,6 +237,10 @@ void APlayerChar::SetStamina(float amount)
 	if (Stamina + amount < 100)
 	{
 		Stamina = Stamina + amount;
+	}
+	else
+	{
+		Stamina = 100;
 	}
 }
 
